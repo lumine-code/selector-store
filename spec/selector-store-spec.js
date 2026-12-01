@@ -1,3 +1,6 @@
+const assert = require("node:assert/strict");
+const { beforeEach, describe, it } = require("node:test");
+
 var SelectorStore;
 
 SelectorStore = require("../lib/selector-store");
@@ -32,10 +35,10 @@ describe("SelectorStore", function () {
           },
         },
       });
-      expect(store.getPropertyValue(".a .b .c.d", "x.y")).toBe(0);
-      expect(store.getPropertyValue(".a .b .c", "x.y")).toBe(1);
-      expect(store.getPropertyValue(".other .b .c", "x.y")).toBe(2);
-      return expect(store.getPropertyValue(".other .stuff .c", "x.y")).toBe(3);
+      assert.equal(store.getPropertyValue(".a .b .c.d", "x.y"), 0);
+      assert.equal(store.getPropertyValue(".a .b .c", "x.y"), 1);
+      assert.equal(store.getPropertyValue(".other .b .c", "x.y"), 2);
+      assert.equal(store.getPropertyValue(".other .stuff .c", "x.y"), 3);
     });
     it("returns properties that match parent scopes if none match the exact scope", function () {
       store.addProperties("test", {
@@ -55,10 +58,10 @@ describe("SelectorStore", function () {
           },
         },
       });
-      expect(store.getPropertyValue(".a .b.c .d.e .f", "x.y")).toBe(1);
-      expect(store.getPropertyValue(".a .b.c .d.e .g", "x.y")).toBe(2);
-      expect(store.getPropertyValue(".a .b.c .d.x .g", "x.y")).toBe(3);
-      return expect(store.getPropertyValue(".y", "x.y")).toBeUndefined();
+      assert.equal(store.getPropertyValue(".a .b.c .d.e .f", "x.y"), 1);
+      assert.equal(store.getPropertyValue(".a .b.c .d.e .g", "x.y"), 2);
+      assert.equal(store.getPropertyValue(".a .b.c .d.x .g", "x.y"), 3);
+      assert.equal(store.getPropertyValue(".y", "x.y"), undefined);
     });
     it("deep-merges all values for the given key path", function () {
       store.addProperties("test1", {
@@ -86,18 +89,18 @@ describe("SelectorStore", function () {
           },
         },
       });
-      expect(store.getPropertyValue(".a .b .c", "t.u")).toEqual({
+      assert.deepEqual(store.getPropertyValue(".a .b .c", "t.u"), {
         v: 1,
         w: 2,
       });
-      expect(store.getPropertyValue(".a .b .c", "t")).toEqual({
+      assert.deepEqual(store.getPropertyValue(".a .b .c", "t"), {
         u: {
           v: 1,
           w: 2,
         },
         x: 3,
       });
-      expect(store.getPropertyValue(".a .b .c", null)).toEqual({
+      assert.deepEqual(store.getPropertyValue(".a .b .c", null), {
         t: {
           u: {
             v: 1,
@@ -113,19 +116,19 @@ describe("SelectorStore", function () {
           },
         },
       });
-      expect(store.getPropertyValue(".a .b .c", "t.u")).toBe(false);
-      expect(store.getPropertyValue(".a .b .c", "t")).toEqual({
+      assert.equal(store.getPropertyValue(".a .b .c", "t.u"), false);
+      assert.deepEqual(store.getPropertyValue(".a .b .c", "t"), {
         u: false,
         x: 3,
       });
-      expect(store.getPropertyValue(".a .b .c", null)).toEqual({
+      assert.deepEqual(store.getPropertyValue(".a .b .c", null), {
         t: {
           u: false,
           x: 3,
         },
       });
       store.removePropertiesForSource("test3");
-      expect(store.getPropertyValue(".a .b .c", "t")).toEqual({
+      assert.deepEqual(store.getPropertyValue(".a .b .c", "t"), {
         u: false,
       });
       store.addProperties("test5", {
@@ -133,9 +136,9 @@ describe("SelectorStore", function () {
           t: null,
         },
       });
-      expect(store.getPropertyValue(".a .b .c", "t.u")).toEqual(void 0);
-      expect(store.getPropertyValue(".a .b .c", "t")).toEqual(null);
-      return expect(store.getPropertyValue(".a .b .c", null)).toEqual({
+      assert.deepEqual(store.getPropertyValue(".a .b .c", "t.u"), void 0);
+      assert.deepEqual(store.getPropertyValue(".a .b .c", "t"), null);
+      assert.deepEqual(store.getPropertyValue(".a .b .c", null), {
         t: null,
       });
     });
@@ -150,8 +153,8 @@ describe("SelectorStore", function () {
           x: 2,
         },
       });
-      expect(store.getPropertyValue(".a.b .c.d", "x")).toBe(2);
-      return expect(store.getPropertyValue(".a.b .c", "x")).toBe(1);
+      assert.equal(store.getPropertyValue(".a.b .c.d", "x"), 2);
+      assert.equal(store.getPropertyValue(".a.b .c", "x"), 1);
     });
     it("escapes non-whitespace combinators in the scope chain", function () {
       store.addProperties("test", {
@@ -240,38 +243,38 @@ describe("SelectorStore", function () {
           a: 28,
         },
       });
-      expect(store.getPropertyValue(".c++", "a")).toBe(1);
-      expect(store.getPropertyValue(".c>", "a")).toBe(2);
-      expect(store.getPropertyValue(".c~", "a")).toBe(3);
-      expect(store.getPropertyValue(".c-", "a")).toBe(4);
-      expect(store.getPropertyValue(".c!", "a")).toBe(5);
-      expect(store.getPropertyValue('.c"', "a")).toBe(6);
-      expect(store.getPropertyValue(".c#", "a")).toBe(7);
-      expect(store.getPropertyValue(".c$", "a")).toBe(8);
-      expect(store.getPropertyValue(".c%", "a")).toBe(9);
-      expect(store.getPropertyValue(".c&", "a")).toBe(10);
-      expect(store.getPropertyValue(".c'", "a")).toBe(11);
-      expect(store.getPropertyValue(".c*", "a")).toBe(12);
-      expect(store.getPropertyValue(".c,", "a")).toBe(13);
-      expect(store.getPropertyValue(".c/", "a")).toBe(14);
-      expect(store.getPropertyValue(".c:", "a")).toBe(15);
-      expect(store.getPropertyValue(".c;", "a")).toBe(16);
-      expect(store.getPropertyValue(".c=", "a")).toBe(17);
-      expect(store.getPropertyValue(".c?", "a")).toBe(18);
-      expect(store.getPropertyValue(".c@", "a")).toBe(19);
-      expect(store.getPropertyValue(".c|", "a")).toBe(20);
-      expect(store.getPropertyValue(".c^", "a")).toBe(21);
-      expect(store.getPropertyValue(".c(", "a")).toBe(22);
-      expect(store.getPropertyValue(".c)", "a")).toBe(23);
-      expect(store.getPropertyValue(".c<", "a")).toBe(24);
-      expect(store.getPropertyValue(".c{", "a")).toBe(25);
-      expect(store.getPropertyValue(".c}", "a")).toBe(26);
-      expect(store.getPropertyValue(".c[", "a")).toBe(27);
-      expect(store.getPropertyValue(".c]", "a")).toBe(28);
-      return expect(store.getPropertyValue("()", "a")).toBeUndefined();
+      assert.equal(store.getPropertyValue(".c++", "a"), 1);
+      assert.equal(store.getPropertyValue(".c>", "a"), 2);
+      assert.equal(store.getPropertyValue(".c~", "a"), 3);
+      assert.equal(store.getPropertyValue(".c-", "a"), 4);
+      assert.equal(store.getPropertyValue(".c!", "a"), 5);
+      assert.equal(store.getPropertyValue('.c"', "a"), 6);
+      assert.equal(store.getPropertyValue(".c#", "a"), 7);
+      assert.equal(store.getPropertyValue(".c$", "a"), 8);
+      assert.equal(store.getPropertyValue(".c%", "a"), 9);
+      assert.equal(store.getPropertyValue(".c&", "a"), 10);
+      assert.equal(store.getPropertyValue(".c'", "a"), 11);
+      assert.equal(store.getPropertyValue(".c*", "a"), 12);
+      assert.equal(store.getPropertyValue(".c,", "a"), 13);
+      assert.equal(store.getPropertyValue(".c/", "a"), 14);
+      assert.equal(store.getPropertyValue(".c:", "a"), 15);
+      assert.equal(store.getPropertyValue(".c;", "a"), 16);
+      assert.equal(store.getPropertyValue(".c=", "a"), 17);
+      assert.equal(store.getPropertyValue(".c?", "a"), 18);
+      assert.equal(store.getPropertyValue(".c@", "a"), 19);
+      assert.equal(store.getPropertyValue(".c|", "a"), 20);
+      assert.equal(store.getPropertyValue(".c^", "a"), 21);
+      assert.equal(store.getPropertyValue(".c(", "a"), 22);
+      assert.equal(store.getPropertyValue(".c)", "a"), 23);
+      assert.equal(store.getPropertyValue(".c<", "a"), 24);
+      assert.equal(store.getPropertyValue(".c{", "a"), 25);
+      assert.equal(store.getPropertyValue(".c}", "a"), 26);
+      assert.equal(store.getPropertyValue(".c[", "a"), 27);
+      assert.equal(store.getPropertyValue(".c]", "a"), 28);
+      assert.equal(store.getPropertyValue("()", "a"), undefined);
     });
     describe("when priority option is used to add properties", function () {
-      return it("returns the property with the highest priority", function () {
+      it("returns the property with the highest priority", function () {
         store.addProperties(
           "test1",
           {
@@ -299,11 +302,11 @@ describe("SelectorStore", function () {
             },
           },
         });
-        return expect(store.getPropertyValue(".a.b", "x.y")).toBe(1);
+        assert.equal(store.getPropertyValue(".a.b", "x.y"), 1);
       });
     });
     describe("when the 'sources' option is provided", function () {
-      return it("returns property values from the specified source", function () {
+      it("returns property values from the specified source", function () {
         store.addProperties("test1", {
           ".a.b": {
             x: {
@@ -325,16 +328,17 @@ describe("SelectorStore", function () {
             },
           },
         });
-        expect(
+        assert.equal(
           store.getPropertyValue(".a.b", "x.y", {
             sources: ["test1"],
           }),
-        ).toBe(1);
-        return expect(store.getPropertyValue(".a.b", "x.y")).toBe(3); // shouldn't cache the previous call
+          1,
+        );
+        assert.equal(store.getPropertyValue(".a.b", "x.y"), 3); // shouldn't cache the previous call
       });
     });
-    return describe("when the 'excludeSources' options is used", function () {
-      return it("returns properties set on sources excluding the source secified", function () {
+    describe("when the 'excludeSources' options is used", function () {
+      it("returns properties set on sources excluding the source secified", function () {
         store.addProperties("test1", {
           ".a.b": {
             x: {
@@ -356,12 +360,13 @@ describe("SelectorStore", function () {
             },
           },
         });
-        expect(
+        assert.equal(
           store.getPropertyValue(".a.b", "x.y", {
             excludeSources: ["test3"],
           }),
-        ).toBe(2);
-        return expect(store.getPropertyValue(".a.b", "x.y")).toBe(3); // shouldn't cache the previous call
+          2,
+        );
+        assert.equal(store.getPropertyValue(".a.b", "x.y"), 3); // shouldn't cache the previous call
       });
     });
   });
@@ -404,7 +409,7 @@ describe("SelectorStore", function () {
           },
         },
       });
-      return expect(store.getAll(".a .b .c.d", "x.y")).toEqual([
+      assert.deepEqual(store.getAll(".a .b .c.d", "x.y"), [
         {
           scopeSelector: ".a .b .c.d",
           value: 0,
@@ -431,7 +436,7 @@ describe("SelectorStore", function () {
         },
       ]);
     });
-    return it("respects the 'sources' and 'excludeSources' options", function () {
+    it("respects the 'sources' and 'excludeSources' options", function () {
       store.addProperties("test1", {
         ".c.d.e": {
           x: {
@@ -471,39 +476,41 @@ describe("SelectorStore", function () {
           },
         },
       });
-      expect(
+      assert.deepEqual(
         store.getAll(".a .b .c.d", "x.y", {
           sources: ["test1"],
         }),
-      ).toEqual([
-        {
-          scopeSelector: ".b .c",
-          value: 2,
-        },
-        {
-          scopeSelector: ".c",
-          value: 3,
-        },
-      ]);
-      return expect(
+        [
+          {
+            scopeSelector: ".b .c",
+            value: 2,
+          },
+          {
+            scopeSelector: ".c",
+            value: 3,
+          },
+        ],
+      );
+      assert.deepEqual(
         store.getAll(".a .b .c.d", "x.y", {
           excludeSources: ["test2"],
         }),
-      ).toEqual([
-        {
-          scopeSelector: ".b .c",
-          value: 2,
-        },
-        {
-          scopeSelector: ".c",
-          value: 3,
-        },
-      ]);
+        [
+          {
+            scopeSelector: ".b .c",
+            value: 2,
+          },
+          {
+            scopeSelector: ".c",
+            value: 3,
+          },
+        ],
+      );
     });
   });
   describe("removing properties", function () {
     describe("when ::removePropertiesForSource(source, selector) is used", function () {
-      return it("removes properties previously added with ::addProperties", function () {
+      it("removes properties previously added with ::addProperties", function () {
         store.addProperties("test1", {
           ".a.b": {
             x: 1,
@@ -514,13 +521,13 @@ describe("SelectorStore", function () {
             x: 2,
           },
         });
-        expect(store.getPropertyValue(".a.b", "x")).toBe(1);
+        assert.equal(store.getPropertyValue(".a.b", "x"), 1);
         store.removePropertiesForSource("test1");
-        return expect(store.getPropertyValue(".a.b", "x")).toBe(2);
+        assert.equal(store.getPropertyValue(".a.b", "x"), 2);
       });
     });
     describe("when ::removePropertiesForSourceAndSelector(source, selector) is used", function () {
-      return it("removes properties previously added with ::addProperties", function () {
+      it("removes properties previously added with ::addProperties", function () {
         store.addProperties("default", {
           ".a.b": {
             x: 1,
@@ -541,15 +548,15 @@ describe("SelectorStore", function () {
             x: 4,
           },
         });
-        expect(store.getPropertyValue(".a", "x")).toBe(3);
-        expect(store.getPropertyValue(".a.b", "x")).toBe(4);
+        assert.equal(store.getPropertyValue(".a", "x"), 3);
+        assert.equal(store.getPropertyValue(".a.b", "x"), 4);
         store.removePropertiesForSourceAndSelector("override", ".b.a");
-        expect(store.getPropertyValue(".a", "x")).toBe(3);
-        return expect(store.getPropertyValue(".a.b", "x")).toBe(2);
+        assert.equal(store.getPropertyValue(".a", "x"), 3);
+        assert.equal(store.getPropertyValue(".a.b", "x"), 2);
       });
     });
-    return describe("when Disposable::dispose() is used", function () {
-      return it("removes properties previously added with ::addProperties", function () {
+    describe("when Disposable::dispose() is used", function () {
+      it("removes properties previously added with ::addProperties", function () {
         var disposable1, disposable2;
         disposable1 = store.addProperties("test1", {
           ".a.b": {
@@ -561,11 +568,11 @@ describe("SelectorStore", function () {
             x: 2,
           },
         });
-        expect(store.getPropertyValue(".a.b", "x")).toBe(1);
+        assert.equal(store.getPropertyValue(".a.b", "x"), 1);
         disposable1.dispose();
-        expect(store.getPropertyValue(".a.b", "x")).toBe(2);
+        assert.equal(store.getPropertyValue(".a.b", "x"), 2);
         disposable2.dispose();
-        return expect(store.getPropertyValue(".a.b", "x")).toBeUndefined();
+        assert.equal(store.getPropertyValue(".a.b", "x"), undefined);
       });
     });
   });
@@ -588,7 +595,7 @@ describe("SelectorStore", function () {
         },
       });
       properties = store.propertiesForSource("b");
-      return expect(properties).toEqual({
+      assert.deepEqual(properties, {
         ".a": {
           x: 2,
         },
@@ -612,7 +619,7 @@ describe("SelectorStore", function () {
           },
         },
       });
-      return expect(store.propertiesForSource("b")).toEqual({
+      assert.deepEqual(store.propertiesForSource("b"), {
         ".a.b": {
           foo: {
             bar: "ruby",
@@ -643,7 +650,7 @@ describe("SelectorStore", function () {
           y: 10,
         },
       });
-      return expect(store.propertiesForSource("b")).toEqual({
+      assert.deepEqual(store.propertiesForSource("b"), {
         ".a": {
           x: 2,
         },
@@ -656,13 +663,13 @@ describe("SelectorStore", function () {
         },
       });
     });
-    return it("will break out composite selectors", function () {
+    it("will break out composite selectors", function () {
       store.addProperties("b", {
         ".a, .a.b, .a.b.c": {
           x: 2,
         },
       });
-      return expect(store.propertiesForSource("b")).toEqual({
+      assert.deepEqual(store.propertiesForSource("b"), {
         ".a": {
           x: 2,
         },
@@ -694,11 +701,11 @@ describe("SelectorStore", function () {
         },
       });
       properties = store.propertiesForSourceAndSelector("b", ".b.a");
-      return expect(properties).toEqual({
+      assert.deepEqual(properties, {
         y: 1,
       });
     });
-    return it("can compose properties added at different times for matching keys", function () {
+    it("can compose properties added at different times for matching keys", function () {
       store.addProperties("b", {
         ".a": {
           x: 2,
@@ -720,13 +727,13 @@ describe("SelectorStore", function () {
           y: 10,
         },
       });
-      return expect(store.propertiesForSourceAndSelector("b", ".o.k")).toEqual({
+      assert.deepEqual(store.propertiesForSourceAndSelector("b", ".o.k"), {
         y: 5,
         z: 3,
       });
     });
   });
-  return describe("::propertiesForSelector(selector)", function () {
+  describe("::propertiesForSelector(selector)", function () {
     it("returns all the properties for a given source", function () {
       var properties;
       store.addProperties("a", {
@@ -745,12 +752,12 @@ describe("SelectorStore", function () {
         },
       });
       properties = store.propertiesForSelector(".b.a");
-      return expect(properties).toEqual({
+      assert.deepEqual(properties, {
         x: 1,
         y: 1,
       });
     });
-    return it("can compose properties added at different times for matching keys", function () {
+    it("can compose properties added at different times for matching keys", function () {
       store.addProperties("b", {
         ".a": {
           x: 2,
@@ -772,7 +779,7 @@ describe("SelectorStore", function () {
           y: 10,
         },
       });
-      return expect(store.propertiesForSelector(".o.k")).toEqual({
+      assert.deepEqual(store.propertiesForSelector(".o.k"), {
         y: 5,
         z: 3,
       });

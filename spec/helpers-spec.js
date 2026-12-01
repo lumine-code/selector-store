@@ -1,3 +1,6 @@
+const assert = require("node:assert/strict");
+const { describe, it } = require("node:test");
+
 var checkValueAtKeyPath, deepClone, deepDefaults;
 
 ({ checkValueAtKeyPath, deepDefaults, deepClone } = require("../lib/helpers"));
@@ -5,18 +8,18 @@ var checkValueAtKeyPath, deepClone, deepDefaults;
 describe("Helpers", function () {
   describe(".checkValueAtKeyPath", function () {
     describe("when the object is a primitive", function () {
-      return it("indicates that the object affects the given key-path", function () {
+      it("indicates that the object affects the given key-path", function () {
         var hasValue, value;
         [value, hasValue] = checkValueAtKeyPath(null, "the.key.path");
-        expect(value).toBeUndefined();
-        expect(hasValue).toBe(true);
+        assert.equal(value, undefined);
+        assert.equal(hasValue, true);
         [value, hasValue] = checkValueAtKeyPath(5, "the.key.path");
-        expect(value).toBeUndefined();
-        return expect(hasValue).toBe(true);
+        assert.equal(value, undefined);
+        assert.equal(hasValue, true);
       });
     });
     describe("when one of the object's children on the key-path is a primitive", function () {
-      return it("indicates that the object affects the given key-path", function () {
+      it("indicates that the object affects the given key-path", function () {
         var hasValue, value;
         [value, hasValue] = checkValueAtKeyPath(
           {
@@ -24,8 +27,8 @@ describe("Helpers", function () {
           },
           "the.key.path",
         );
-        expect(value).toBeUndefined();
-        expect(hasValue).toBe(true);
+        assert.equal(value, undefined);
+        assert.equal(hasValue, true);
         [value, hasValue] = checkValueAtKeyPath(
           {
             the: {
@@ -34,24 +37,24 @@ describe("Helpers", function () {
           },
           "the.key.path",
         );
-        expect(value).toBeUndefined();
-        return expect(hasValue).toBe(true);
+        assert.equal(value, undefined);
+        assert.equal(hasValue, true);
       });
     });
     describe("when the object is of a custom type", function () {
       var Thing;
       Thing = class Thing {};
-      return it("indicates that the object affects the given key-path", function () {
+      it("indicates that the object affects the given key-path", function () {
         var hasValue, value;
         [value, hasValue] = checkValueAtKeyPath(new Thing(), "the.key.path");
-        expect(value).toBeUndefined();
-        return expect(hasValue).toBe(true);
+        assert.equal(value, undefined);
+        assert.equal(hasValue, true);
       });
     });
     describe("when one of the object's children on the key-path is of a custom type", function () {
       var Thing;
       Thing = class Thing {};
-      return it("indicates that the object affects the given key-path", function () {
+      it("indicates that the object affects the given key-path", function () {
         var hasValue, value;
         [value, hasValue] = checkValueAtKeyPath(
           {
@@ -59,8 +62,8 @@ describe("Helpers", function () {
           },
           "the.key.path",
         );
-        expect(value).toBeUndefined();
-        expect(hasValue).toBe(true);
+        assert.equal(value, undefined);
+        assert.equal(hasValue, true);
         [value, hasValue] = checkValueAtKeyPath(
           {
             the: {
@@ -69,12 +72,12 @@ describe("Helpers", function () {
           },
           "the.key.path",
         );
-        expect(value).toBeUndefined();
-        return expect(hasValue).toBe(true);
+        assert.equal(value, undefined);
+        assert.equal(hasValue, true);
       });
     });
     describe("when the object has a value for the given key-path", function () {
-      return it("indicates that the object affects the given key-path", function () {
+      it("indicates that the object affects the given key-path", function () {
         var hasValue, value;
         [value, hasValue] = checkValueAtKeyPath(
           {
@@ -86,12 +89,12 @@ describe("Helpers", function () {
           },
           "the.key.path",
         );
-        expect(value).toBe(5);
-        return expect(hasValue).toBe(true);
+        assert.equal(value, 5);
+        assert.equal(hasValue, true);
       });
     });
-    return describe("when the object doesn't have a value for the given key-path", function () {
-      return it("indicates that the object doesn't affect the given key-path", function () {
+    describe("when the object doesn't have a value for the given key-path", function () {
+      it("indicates that the object doesn't affect the given key-path", function () {
         var hasValue, value;
         [value, hasValue] = checkValueAtKeyPath(
           {
@@ -103,8 +106,8 @@ describe("Helpers", function () {
           },
           "the.key.path",
         );
-        expect(value).toBe(void 0);
-        return expect(hasValue).toBe(false);
+        assert.equal(value, void 0);
+        assert.equal(hasValue, false);
       });
     });
   });
@@ -128,7 +131,7 @@ describe("Helpers", function () {
         },
       };
       deepDefaults(target, defaults);
-      return expect(target).toEqual({
+      assert.deepEqual(target, {
         one: 1,
         two: 2,
         three: 300,
@@ -139,7 +142,7 @@ describe("Helpers", function () {
         },
       });
     });
-    return it("does nothing if the target isn't a plain object", function () {
+    it("does nothing if the target isn't a plain object", function () {
       var Thing, defaults, target;
       Thing = class Thing {};
       target = new Thing();
@@ -147,13 +150,13 @@ describe("Helpers", function () {
         one: 1,
       };
       deepDefaults(target, defaults);
-      expect(Object.hasOwn(target, "one")).toBe(false);
+      assert.equal(Object.hasOwn(target, "one"), false);
       target = "stuff";
       deepDefaults(target, defaults);
-      return expect(Object.hasOwn(target, "one")).toBe(false);
+      assert.equal(Object.hasOwn(target, "one"), false);
     });
   });
-  return describe(".deepClone", function () {
+  describe(".deepClone", function () {
     it("clones the object", function () {
       var clone, object;
       object = {
@@ -167,10 +170,10 @@ describe("Helpers", function () {
         },
       };
       clone = deepClone(object);
-      expect(clone).toEqual(object);
-      return expect(clone.a.b[0]).not.toBe(object.a.b[0]);
+      assert.deepEqual(clone, object);
+      assert.notEqual(clone.a.b[0], object.a.b[0]);
     });
-    return it("doesn't clone custom-objects", function () {
+    it("doesn't clone custom-objects", function () {
       var Test, clone1, clone2, object1, object2;
       Test = class Test {
         constructor(value1) {
@@ -181,15 +184,15 @@ describe("Helpers", function () {
         a: "b",
       });
       clone1 = deepClone(object1);
-      expect(clone1).toBe(object1);
+      assert.equal(clone1, object1);
       object2 = {
         x: new Test({
           a: "b",
         }),
       };
       clone2 = deepClone(object2);
-      expect(clone2).toEqual(object2);
-      return expect(clone2.x).toBe(object2.x);
+      assert.deepEqual(clone2, object2);
+      assert.equal(clone2.x, object2.x);
     });
   });
 });
