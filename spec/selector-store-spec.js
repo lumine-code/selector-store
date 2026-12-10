@@ -142,6 +142,54 @@ describe("SelectorStore", function () {
         t: null,
       });
     });
+    it("keeps defaults out of the sources that survive a removal", function () {
+      const scope = ".source.js";
+      const defaults = {
+        flags: { spacing: { indent: 2, trim: true } },
+        extensions: ["js", "mjs"],
+        legacy: { enabled: true },
+      };
+      const language = {
+        flags: { spacing: { indent: 4 } },
+        extensions: ["ts"],
+        legacy: null,
+      };
+      const user = { wrap: true };
+      const registration = store.addProperties("defaults", { [scope]: { format: defaults } });
+      store.addProperties("language", { [scope]: { format: language } });
+      store.addProperties("user", { [scope]: { format: user } });
+
+      const merged = store.getPropertyValue(scope, "format");
+      assert.deepEqual(merged, {
+        wrap: true,
+        flags: { spacing: { indent: 4, trim: true } },
+        extensions: ["ts"],
+        legacy: null,
+      });
+      assert.equal(store.getPropertyValue(scope, "format"), merged);
+
+      registration.dispose();
+      const expectedLanguage = {
+        flags: { spacing: { indent: 4 } },
+        extensions: ["ts"],
+        legacy: null,
+      };
+      assert.deepEqual(store.getPropertyValue(scope, "format"), {
+        wrap: true,
+        ...expectedLanguage,
+      });
+      assert.deepEqual(
+        store.getPropertyValue(scope, "format", { sources: ["language"] }),
+        expectedLanguage,
+      );
+      assert.deepEqual(language, expectedLanguage);
+      assert.deepEqual(defaults, {
+        flags: { spacing: { indent: 2, trim: true } },
+        extensions: ["js", "mjs"],
+        legacy: { enabled: true },
+      });
+      assert.deepEqual(user, { wrap: true });
+    });
     it("favors the most recently added properties in the event of a specificity tie", function () {
       store.addProperties("test", {
         ".a.b .c": {
