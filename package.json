@@ -24,9 +24,9 @@
     "access": "public"
   },
   "dependencies": {
-    "@lumine-code/event-kit": "github:lumine-code/event-kit#446f9173f2deb3dc43f344fe3a2aa98043e17bec",
-    "@lumine-code/selector-kit": "github:lumine-code/selector-kit#c1e40dc3a4a410baa6898abd6210b6f4b6e6ef59",
-    "@lumine-code/underscore-plus": "github:lumine-code/underscore-plus#a6d2465e052d7701d0996ed30e08aed82a699e49"
+    "@lumine-code/event-kit": "github:lumine-code/event-kit#7dcf29bd8cf330e6f625f21f70de7a6f757d060a",
+    "@lumine-code/selector-kit": "github:lumine-code/selector-kit#4f40427318f96f828be220c41ddb11a1ed2dfd94",
+    "@lumine-code/underscore-plus": "github:lumine-code/underscore-plus#71f1014a342b436806b42cb8621cb48cfde137ef"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
