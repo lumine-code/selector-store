@@ -53,6 +53,10 @@ store.getPropertyValue("div.foo p.baz", "x.y"); // 3
 disposable.dispose();
 ```
 
+`getPropertyValue` and `getAll` reuse recent unfiltered results. Copy returned data before editing it. Registering or removing properties clears the cache. Pass `{ sources: ["user"] }` or `{ excludeSources: ["defaults"] }` as the third argument to restrict a query to particular sources.
+
+`propertiesBySourceForSelector(".source.js")` returns a fresh `Map` from source to properties for that exact selector. It skips empty results and orders sources by their first appearance in `propertySets`. For comma-separated selectors, each source gets the same result as a separate `propertiesForSourceAndSelector` call.
+
 ## Contributing
 
 Got ideas to make this package better, found a bug, or want to help add new features? Just drop your thoughts on GitHub. Any feedback is welcome!
