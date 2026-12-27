@@ -65,6 +65,29 @@ it("reads only own selectors and keys, including names shared with Object.protot
   assert.equal(Object.prototype.second, undefined);
 });
 
+for (const key of ["constructor", "map"]) {
+  it(`clones scoped array entries when a setting shadows ${key}`, () => {
+    const store = new SelectorStore();
+    const rows = new Array(4);
+    rows[0] = { active: true };
+    rows[2] = undefined;
+    rows[key] = 3;
+    store.addProperties("user", { ".tag": { rows: Object.freeze(rows) } });
+
+    for (const copy of [
+      store.propertiesForSource("user")[".tag"].rows,
+      store.propertiesForSourceAndSelector("user", ".tag").rows,
+      store.getPropertyValue(".tag", "rows"),
+    ]) {
+      assert.equal(copy.length, 4);
+      assert.deepEqual(Object.keys(copy), ["0", "2"]);
+      assert.deepEqual(copy[0], { active: true });
+      copy[0].active = false;
+      assert.equal(rows[0].active, true);
+    }
+  });
+}
+
 it("handles null-prototype dictionaries, frozen defaults and explicitly masked descendants", () => {
   const store = new SelectorStore();
   const record = Object.assign(Object.create(null), {
